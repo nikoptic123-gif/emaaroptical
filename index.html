@@ -842,6 +842,7 @@ h2{font-size:clamp(30px,4.4vw,48px);text-align:center}
 .sw2.real img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .sw2.real .num{z-index:2}
 </style>
+<style>#f{flex-wrap:wrap}#f input{min-width:0}#f #cname{flex:1 1 160px}#f #phone{flex:1 1 200px}</style>
 </head>
 <body>
 
@@ -1816,7 +1817,7 @@ input:focus,.btn:focus-visible{outline:2px solid var(--or);outline-offset:2px}
   <div class="final rv">
     <div><h2>Find the right lens with a partner optician.</h2>
       <p>Leave your number and a partner optician near you will call to book a measurement.</p>
-      <form id="f"><input id="phone" type="tel" placeholder="Your phone number" aria-label="Phone number" required><button class="btn or">Request a call →</button></form>
+      <form id="f"><input id="cname" type="text" name="name" placeholder="Your name" aria-label="Name" autocomplete="name"><input id="phone" type="tel" name="phone" placeholder="Your phone number" aria-label="Phone number" autocomplete="tel" required><input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="btn or">Request a call →</button></form>
       <div class="ok" id="ok"></div></div>
     
   </div>
@@ -1924,7 +1925,16 @@ tsvg.addEventListener('pointermove',e=>{if(drag===null)return;tilt=Math.min(85,M
 tsvg.addEventListener('pointerup',()=>drag=null);tsvg.style.touchAction='pan-y';tsvg.style.cursor='grab';
 draw();}
 $('#burger').addEventListener('click',()=>{const o=nav.classList.toggle('open');$('#burger').setAttribute('aria-expanded',o)});$('#menu').addEventListener('click',e=>{if(e.target.closest('a'))nav.classList.remove('open')});
-$('#f').addEventListener('submit',e=>{e.preventDefault();$('#ok').textContent='Thank you — this is a demo form, no message was sent.';e.target.reset()});
+$('#f').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button'),ok=$('#ok');
+if(f._honey.value)return;const name=f.name.value.trim(),phone=f.phone.value.trim();
+const mail='mailto:info@nikoptic.com?subject='+encodeURIComponent('Call request from emaaroptical.com')+'&body='+encodeURIComponent('Name: '+name+'\nPhone: '+phone);
+b.disabled=true;ok.textContent='Sending…';
+try{const r=await fetch('https://formsubmit.co/ajax/info@nikoptic.com',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+body:JSON.stringify({name,phone,_subject:'New call request – emaaroptical.com',_template:'table',_captcha:'false'})});
+const j=await r.json().catch(()=>({}));if(!r.ok||String(j.success)==='false')throw 0;
+ok.textContent='Thank you! We received your number and will call you soon.';f.reset()}
+catch(_){ok.innerHTML='We could not send it automatically. <a href="'+mail+'" style="color:inherit;text-decoration:underline">Send it by email</a> or write to info@nikoptic.com.'}
+finally{b.disabled=false}});
 }
 </script>
 
